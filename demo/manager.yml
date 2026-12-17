@@ -15,6 +15,7 @@ visible_tabs:
   tls: true
   plugins: true
   logs: true
+  crowdsec: true
 self_route:
   domain: manager.example.com
   router_name: traefik-manager
