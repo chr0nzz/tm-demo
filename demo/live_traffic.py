@@ -20,6 +20,8 @@ SERVICES = [
     ("pihole", "pihole.example.com", ["/admin/api.php", "/admin/"], 150),
     ("code-server", "code.example.com", ["/", "/static/out/vs/workbench"], 120),
     ("authelia", "auth.example.com", ["/api/verify", "/api/firstfactor", "/"], 500),
+    ("overseerr", "requests.example.com", ["/api/v1/request", "/discover"], 160),
+    ("nextcloud-office", "office.example.com", ["/hosting/discovery", "/browser/"], 70),
     ("paperless", "docs.example.com", ["/api/documents/", "/dashboard/"], 90),
 ]
 VISITORS = ["99.228.93.14", "142.114.51.9", "24.212.181.77", "76.68.144.201", "184.147.62.35",
@@ -53,27 +55,52 @@ def duration():
     return random.randint(60, 900) * 1000000
 
 
-def entry():
-    name, host, paths, _ = random.choices(SERVICES, weights=[s[3] for s in SERVICES])[0]
-    blocked = random.random() < 0.08
+PROTECTED = {"jellyfin", "immich", "vaultwarden", "nextcloud"}
+AUTH = {"grafana", "code-server", "overseerr", "nextcloud-office"}
+
+
+def now_utc():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def base(name, host):
     return {
-        "ClientHost": random.choice(ATTACKERS if blocked else VISITORS),
         "ClientAddr": "",
-        "DownstreamContentSize": 0 if blocked else random.randint(180, 512000),
-        "DownstreamStatus": 403 if blocked else status_for(name),
-        "Duration": random.randint(80, 400) * 1000 if blocked else duration(),
         "RequestHost": host,
-        "RequestMethod": "GET" if blocked else random.choice(METHODS),
-        "RequestPath": random.choice(PROBES) if blocked else random.choice(paths),
         "RequestProtocol": "HTTP/2.0",
         "RouterName": name + "@file",
         "ServiceName": name + "-service@file",
-        "ServiceURL": "http://whoami:80",
-        "StartUTC": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+        "StartUTC": now_utc(),
         "entryPointName": "websecure",
         "level": "info",
         "msg": "",
     }
+
+
+def entry():
+    r = random.random()
+    if r < 0.08:
+        name, host, _, _ = random.choice([s for s in SERVICES if s[0] in PROTECTED])
+        e = base(name, host)
+        e.update({"ClientHost": random.choice(ATTACKERS), "RequestMethod": "GET", "RequestPath": random.choice(PROBES),
+                  "DownstreamStatus": 403, "OriginStatus": 0, "DownstreamContentSize": 0, "ServiceURL": "",
+                  "Duration": random.randint(80, 400) * 1000})
+        return e
+    if r < 0.12:
+        name, host, paths, _ = random.choice([s for s in SERVICES if s[0] in AUTH])
+        e = base(name, host)
+        e.update({"ClientHost": random.choice(VISITORS), "RequestMethod": "GET", "RequestPath": random.choice(paths),
+                  "DownstreamStatus": 401, "OriginStatus": 0, "DownstreamContentSize": 0, "ServiceURL": "",
+                  "Duration": random.randint(300, 2000) * 1000})
+        return e
+    name, host, paths, _ = random.choices(SERVICES, weights=[s[3] for s in SERVICES])[0]
+    status = status_for(name)
+    e = base(name, host)
+    e.update({"ClientHost": random.choice(VISITORS), "RequestMethod": random.choice(METHODS),
+              "RequestPath": random.choice(paths), "DownstreamStatus": status, "OriginStatus": status,
+              "DownstreamContentSize": random.randint(180, 512000), "ServiceURL": "http://whoami:80",
+              "Duration": duration()})
+    return e
 
 
 def trim():

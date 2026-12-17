@@ -3,7 +3,7 @@ http:
     jellyfin:
       rule: Host(`jellyfin.example.com`)
       entryPoints: [websecure]
-      middlewares: [compress]
+      middlewares: [crowdsec, compress]
       service: jellyfin-service
       tls: {}
     sonarr:
@@ -25,6 +25,7 @@ http:
     immich:
       rule: Host(`photos.example.com`)
       entryPoints: [websecure]
+      middlewares: [crowdsec]
       service: immich-service
       priority: 20
       tls: {}
@@ -55,7 +56,7 @@ http:
     vaultwarden:
       rule: Host(`vault.example.com`)
       entryPoints: [websecure]
-      middlewares: [security-headers, rate-limit]
+      middlewares: [crowdsec, security-headers, rate-limit]
       service: vaultwarden-service
       tls: {}
     authelia:
@@ -71,7 +72,7 @@ http:
     nextcloud:
       rule: Host(`cloud.example.com`)
       entryPoints: [websecure]
-      middlewares: [security-headers]
+      middlewares: [crowdsec, security-headers]
       service: nextcloud-service
       tls: {}
     nextcloud-office:
@@ -197,6 +198,10 @@ http:
         servers:
           - url: http://whoami:80
   middlewares:
+    crowdsec:
+      headers:
+        customRequestHeaders:
+          X-Demo-Bouncer: crowdsec
     authelia:
       forwardAuth:
         address: http://whoami:80/api/verify?rd=https://auth.example.com
