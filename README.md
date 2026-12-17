@@ -4,7 +4,7 @@ Try [Traefik Manager](https://github.com/chr0nzz/traefik-manager) on a real Trae
 
 | Run it | How | Limits |
 |---|---|---|
-| **Killercoda** | [Launch the sandbox](https://killercoda.com/chr0nzz/scenario/traefik-manager) | Free Killercoda login, 1 hour per session |
+| **Killercoda** | [Launch the sandbox](https://killercoda.com/xyzlab-dev/scenario/traefik-manager) | Free Killercoda login, 1 hour per session |
 | **GitHub Codespaces** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/chr0nzz/tm-demo) | Uses your GitHub account's free Codespaces hours |
 | **Your machine** | `docker compose up -d` | Docker with Compose |
 
