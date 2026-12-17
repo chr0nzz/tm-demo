@@ -1,0 +1,23 @@
+api:
+  insecure: true
+  dashboard: true
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+  intranet:
+    address: ":8081"
+  postgres:
+    address: ":5432"
+  wireguard-udp:
+    address: ":51820/udp"
+providers:
+  file:
+    directory: /data/dynamic
+    watch: true
+log:
+  level: WARN
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false

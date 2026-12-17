@@ -1,0 +1,29 @@
+domains:
+  - example.com
+  - example.lan
+cert_resolver: none
+traefik_api_url: http://traefik:8080
+acme_json_path: /data/acme.json
+access_log_path: /data/logs/access.log
+auth_enabled: true
+setup_complete: true
+default_theme: dark
+visible_tabs:
+  dashboard: true
+  routemap: true
+  certs: true
+  tls: true
+  plugins: true
+  logs: true
+self_route:
+  domain: manager.example.com
+  router_name: traefik-manager
+  entry_point: websecure
+managed_middlewares:
+  svc::jellyfin-service:
+    kind: composite-service
+    type: weighted
+    children:
+      - jellyfin-service-backend-1
+      - jellyfin-service-backend-2
+    file: /config/dynamic.yml

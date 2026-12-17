@@ -1,0 +1,27 @@
+{
+  "title": "Traefik Manager",
+  "description": "Try Traefik Manager on a real Traefik, in your browser. Nothing to install.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "background": "setup.sh",
+      "foreground": "wait.sh"
+    },
+    "steps": [
+      {
+        "title": "Open Traefik Manager",
+        "text": "step1.md"
+      },
+      {
+        "title": "Things to try",
+        "text": "step2.md"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
