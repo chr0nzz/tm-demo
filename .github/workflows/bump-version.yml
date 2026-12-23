@@ -1,0 +1,80 @@
+name: Update to the latest Traefik Manager release
+
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      state: ${{ steps.set.outputs.state }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - name: Read the latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view -R chr0nzz/traefik-manager --json tagName -q .tagName)
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected tag: $tag" >&2
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Set the version
+        id: set
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          state=$(python3 .github/scripts/set_version.py "$VERSION")
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+
+      - name: Start the demo and check it
+        if: steps.set.outputs.state == 'changed'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          docker compose up -d
+          docker compose exec -T crowdsec python3 /demo/check.py "$VERSION"
+
+      - name: Show the logs
+        if: failure() && steps.set.outputs.state == 'changed'
+        run: docker compose logs --tail 100
+
+  commit:
+    needs: test
+    if: needs.test.outputs.state == 'changed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - name: Commit and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.test.outputs.version }}
+        run: |
+          python3 .github/scripts/set_version.py "$VERSION"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "chore: update to Traefik Manager $VERSION" compose.yaml
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

@@ -33,6 +33,7 @@ docker compose down -v && docker compose up -d
 
 | | |
 |---|---|
+| Version | Follows the latest Traefik Manager release. A workflow starts the demo with the new version and only updates it when the check passes |
 | Demo only | The password is public and the data is fake. Do not expose this stack to the internet |
 | Certificates | Sample certificates are self-signed and only shown in the Certs tab. No ACME requests are made |
 | Network | Every backend is a container in the stack. Nothing probes other hosts |
