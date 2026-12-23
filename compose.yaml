@@ -2,7 +2,7 @@ name: tm-demo
 
 services:
   seed:
-    image: ghcr.io/chr0nzz/traefik-manager:1.16.3
+    image: ghcr.io/chr0nzz/traefik-manager:1.17.0
     entrypoint: ["/bin/sh", "/demo/seed.sh"]
     volumes:
       - ./demo:/demo:ro
@@ -62,7 +62,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   traefik-manager:
-    image: ghcr.io/chr0nzz/traefik-manager:1.16.3
+    image: ghcr.io/chr0nzz/traefik-manager:1.17.0
     depends_on:
       seed:
         condition: service_completed_successfully
